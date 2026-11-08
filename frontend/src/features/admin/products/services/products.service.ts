@@ -40,11 +40,20 @@ export const productsService = {
   async remove(id: string): Promise<void> {
     await adminApi.delete(endpoints.admin.product(id));
   },
+  /**
+   * Sube las imágenes de a una por solicitud: el BFF en Vercel no acepta cuerpos de más de 4,5 MB,
+   * así que varias imágenes en una sola solicitud fallarían con 413. Cada respuesta trae la lista
+   * completa de imágenes del producto; se devuelve la última.
+   */
   async uploadImages(id: string, files: File[]): Promise<AdminProductImage[]> {
-    const form = new FormData();
-    files.forEach((f) => form.append('files', f));
-    const raw = await apiRequest(endpoints.admin.productImages(id), { method: 'POST', body: form, auth: true });
-    return toAdminProductImages(raw);
+    let images: AdminProductImage[] = [];
+    for (const file of files) {
+      const form = new FormData();
+      form.append('files', file);
+      const raw = await apiRequest(endpoints.admin.productImages(id), { method: 'POST', body: form, auth: true });
+      images = toAdminProductImages(raw);
+    }
+    return images;
   },
   async reorderImages(id: string, imageIds: string[]): Promise<AdminProductImage[]> {
     return toAdminProductImages(await adminApi.patch(endpoints.admin.productImagesOrder(id), { imageIds }));

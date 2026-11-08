@@ -58,7 +58,7 @@ describe('formularios del panel', () => {
   it('valida imágenes (tipo y tamaño)', () => {
     expect(validateImageFile(new File(['x'], 'a.png', { type: 'image/png' }))).toBeNull();
     expect(validateImageFile(new File(['x'], 'a.gif', { type: 'image/gif' }))).toMatch(/no es JPG/);
-    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'b.jpg', { type: 'image/jpeg' });
-    expect(validateImageFile(big)).toMatch(/supera 5 MB/);
+    const big = new File([new Uint8Array(4 * 1024 * 1024 + 1)], 'b.jpg', { type: 'image/jpeg' });
+    expect(validateImageFile(big)).toMatch(/supera 4 MB/);
   });
 });

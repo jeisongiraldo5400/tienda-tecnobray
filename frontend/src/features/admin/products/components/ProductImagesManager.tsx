@@ -155,7 +155,7 @@ export function ProductImagesManager({ productId, images }: { productId: string;
         </li>
       </ul>
       <p className="text-xs text-slate-500">
-        Arrastra para reordenar. La imagen principal se muestra en el catálogo. JPG, PNG o WebP hasta 5 MB (máx. 10 por carga).
+        Arrastra para reordenar. La imagen principal se muestra en el catálogo. JPG, PNG o WebP hasta 4 MB (máx. 10 por carga).
       </p>
     </div>
   );

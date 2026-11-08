@@ -5,7 +5,12 @@ import { useEffect, useId, useMemo } from 'react';
 import { RemoteImage } from '@/shared/ui/RemoteImage';
 
 export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-export const MAX_IMAGE_MB = 5;
+/**
+ * Las subidas pasan por el BFF (/api/bff/*), que en Vercel es una función con un límite de
+ * 4,5 MB por solicitud. Se deja 4 MB por imagen para que quepa con el sobrecosto del multipart
+ * (el backend acepta hasta 5 MB).
+ */
+export const MAX_IMAGE_MB = 4;
 
 /** Valida tipo y tamaño en el cliente (el backend vuelve a validar por magic bytes). */
 export function validateImageFile(file: File): string | null {

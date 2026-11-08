@@ -115,6 +115,8 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
                 queryClient.setQueryData<AdminProduct>(productKeys.detail(saved.id), (prev) => (prev ? { ...prev, images } : prev));
                 queryClient.invalidateQueries({ queryKey: [...productKeys.all, 'list'] });
               } catch (e) {
+                // Las imágenes subidas antes del fallo sí quedaron guardadas: recargar el producto.
+                queryClient.invalidateQueries({ queryKey: productKeys.all });
                 toast.error(`Producto creado, pero falló la carga de imágenes: ${getErrorMessage(e)}`);
               }
             }

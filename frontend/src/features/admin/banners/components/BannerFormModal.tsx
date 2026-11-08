@@ -67,7 +67,7 @@ export function BannerFormModal({ open, onClose, banner }: { open: boolean; onCl
                     }
                   : undefined
               }
-              hint="JPG, PNG o WebP de hasta 5 MB."
+              hint="JPG, PNG o WebP de hasta 4 MB."
             />
             {imageError ? (
               <p role="alert" className="text-xs font-medium text-red-600">

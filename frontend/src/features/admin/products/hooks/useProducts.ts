@@ -57,7 +57,12 @@ export function useProductImages(productId: string) {
     qc.invalidateQueries({ queryKey: [...productKeys.all, 'list'] });
   };
   return {
-    upload: useMutation({ mutationFn: (files: File[]) => productsService.uploadImages(productId, files), onSuccess: setImages }),
+    upload: useMutation({
+      mutationFn: (files: File[]) => productsService.uploadImages(productId, files),
+      onSuccess: setImages,
+      // Si falla a mitad de camino, las primeras ya quedaron guardadas: recargar el producto.
+      onError: () => qc.invalidateQueries({ queryKey: productKeys.all }),
+    }),
     reorder: useMutation({ mutationFn: (ids: string[]) => productsService.reorderImages(productId, ids), onSuccess: setImages }),
     update: useMutation({
       mutationFn: ({ imageId, data }: { imageId: string; data: { alt?: string; isMain?: boolean } }) =>

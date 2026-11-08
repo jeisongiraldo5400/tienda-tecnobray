@@ -72,7 +72,7 @@ export function PendingImagesPicker({ files, onChange }: { files: File[]; onChan
           />
         </li>
       </ul>
-      <p className="text-xs text-slate-500">JPG, PNG o WebP de hasta 5 MB. Se suben al guardar el producto.</p>
+      <p className="text-xs text-slate-500">JPG, PNG o WebP de hasta 4 MB. Se suben al guardar el producto.</p>
     </div>
   );
 }
