@@ -1,6 +1,6 @@
 'use client';
 
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ROLE_LABELS, type AdminUser } from '@/features/admin/auth/adapters/user.adapter';
@@ -16,6 +16,7 @@ import { Button, buttonClasses } from '@/shared/ui/Button';
 import { useConfirm } from '@/shared/ui/ConfirmDialog';
 import { ErrorState } from '@/shared/ui/States';
 import { useAdminUsers, useDeleteUser } from '../hooks/useUsers';
+import { ChangeUserPasswordModal } from './ChangeUserPasswordModal';
 import { UserFormModal } from './UserFormModal';
 
 export function UsersManager() {
@@ -24,6 +25,7 @@ export function UsersManager() {
   const remove = useDeleteUser();
   const confirm = useConfirm();
   const [editing, setEditing] = useState<AdminUser | 'new' | null>(null);
+  const [changingPassword, setChangingPassword] = useState<AdminUser | null>(null);
 
   if (me.role !== 'admin') {
     return <ErrorState title="Acceso restringido" description="Solo los administradores pueden gestionar usuarios y roles." />;
@@ -54,6 +56,17 @@ export function UsersManager() {
           <button type="button" className={buttonClasses('ghost', 'icon')} onClick={() => setEditing(u)} aria-label={`Editar ${u.name}`}>
             <Pencil className="h-4 w-4" />
           </button>
+          {u.id !== me.id ? (
+            <button
+              type="button"
+              className={buttonClasses('ghost', 'icon')}
+              onClick={() => setChangingPassword(u)}
+              aria-label={`Cambiar contraseña de ${u.name}`}
+              title="Cambiar contraseña"
+            >
+              <KeyRound className="h-4 w-4" />
+            </button>
+          ) : null}
           {u.id !== me.id ? (
             <button
               type="button"
@@ -95,6 +108,7 @@ export function UsersManager() {
           isSelf={editing !== 'new' && editing.id === me.id}
         />
       ) : null}
+      {changingPassword ? <ChangeUserPasswordModal user={changingPassword} onClose={() => setChangingPassword(null)} /> : null}
     </div>
   );
 }

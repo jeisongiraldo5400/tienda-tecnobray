@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { ROLE_LABELS, type AdminUser } from '@/features/admin/auth/adapters/user.adapter';
 import { ApiError, getErrorMessage } from '@/shared/api/errors';
 import { Button } from '@/shared/ui/Button';
-import { SelectField, SwitchField, TextField } from '@/shared/ui/FormikFields';
+import { PasswordField, SelectField, SwitchField, TextField } from '@/shared/ui/FormikFields';
 import { Modal } from '@/shared/ui/Modal';
 import { createUserSchema, editUserSchema, PASSWORD_MIN, type UserFormValues } from '../adapters/users.schema';
 import { useSaveUser } from '../hooks/useUsers';
@@ -15,7 +15,7 @@ export function UserFormModal({ open, onClose, user, isSelf }: { open: boolean; 
   return (
     <Modal open={open} onClose={onClose} title={user ? 'Editar usuario' : 'Nuevo usuario'}>
       <Formik<UserFormValues>
-        initialValues={{ email: user?.email ?? '', name: user?.name ?? '', role: user?.role ?? 'editor', password: '', active: user?.active ?? true }}
+        initialValues={{ email: user?.email ?? '', name: user?.name ?? '', role: user?.role ?? 'editor', password: '', confirmPassword: '', active: user?.active ?? true }}
         validationSchema={user ? editUserSchema : createUserSchema}
         onSubmit={async (values) => {
           try {
@@ -35,13 +35,19 @@ export function UserFormModal({ open, onClose, user, isSelf }: { open: boolean; 
               <option value="editor">{ROLE_LABELS.editor}</option>
               <option value="admin">{ROLE_LABELS.admin}</option>
             </SelectField>
-            <TextField
+            <PasswordField
               name="password"
               label={user ? 'Nueva contraseña (opcional)' : 'Contraseña'}
-              type="password"
               autoComplete="new-password"
               required={!user}
               hint={`Mínimo ${PASSWORD_MIN} caracteres.`}
+            />
+            <PasswordField
+              name="confirmPassword"
+              label={user ? 'Confirmar nueva contraseña' : 'Confirmar contraseña'}
+              autoComplete="new-password"
+              required={!user}
+              hint="Escríbela de nuevo para evitar errores."
             />
             {user && !isSelf ? <SwitchField name="active" label="Activo" hint="Un usuario inactivo no puede iniciar sesión." /> : null}
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">

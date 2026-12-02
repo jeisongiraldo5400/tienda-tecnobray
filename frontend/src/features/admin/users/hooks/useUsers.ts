@@ -26,3 +26,12 @@ export function useDeleteUser() {
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
   });
 }
+
+/** El administrador asigna una nueva contraseña a otro usuario (cierra sus sesiones abiertas). */
+export function useResetUserPassword() {
+  const qc = useQueryClient();
+  return useMutation<AdminUser, Error, { id: string; password: string }>({
+    mutationFn: ({ id, password }) => usersService.update(id, { password }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: key }),
+  });
+}

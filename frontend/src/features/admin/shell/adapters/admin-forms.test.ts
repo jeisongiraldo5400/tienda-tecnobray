@@ -3,7 +3,7 @@ import { bannerSchema, formToBannerPayload, bannerToForm } from '@/features/admi
 import { brandSchema, formToBrandPayload } from '@/features/admin/brands/adapters/brand.adapter';
 import { categorySchema, formToCategoryPayload, sortAsTree, toAdminCategories } from '@/features/admin/categories/adapters/category.adapter';
 import { settingsSchema, settingsToForm, toAdminSettings } from '@/features/admin/settings/adapters/admin-settings.adapter';
-import { createUserSchema, editUserSchema, toUpdateUserPayload } from '@/features/admin/users/adapters/users.schema';
+import { createUserSchema, editUserSchema, resetPasswordSchema, toCreateUserPayload, toUpdateUserPayload } from '@/features/admin/users/adapters/users.schema';
 import { validateImageFile } from '@/features/admin/shell/components/ImageInput';
 
 describe('formularios del panel', () => {
@@ -50,9 +50,23 @@ describe('formularios del panel', () => {
   });
 
   it('usuarios: contraseña mínima y edición sin contraseña', async () => {
-    await expect(createUserSchema.validate({ email: 'a@b.co', name: 'Ana', role: 'editor', password: 'corta', active: true })).rejects.toThrow(/Mínimo 10/);
+    await expect(createUserSchema.validate({ email: 'a@b.co', name: 'Ana', role: 'editor', password: 'corta', confirmPassword: 'corta', active: true })).rejects.toThrow(/Mínimo 10/);
     await expect(editUserSchema.validate({ email: '', name: 'Ana', role: 'admin', password: '', active: true })).resolves.toBeTruthy();
-    expect(toUpdateUserPayload({ email: '', name: ' Ana ', role: 'admin', password: '', active: false })).toEqual({ name: 'Ana', role: 'admin', active: false });
+    expect(toUpdateUserPayload({ email: '', name: ' Ana ', role: 'admin', password: '', confirmPassword: '', active: false })).toEqual({ name: 'Ana', role: 'admin', active: false });
+  });
+
+  it('usuarios: la confirmación de contraseña debe coincidir', async () => {
+    const base = { email: 'a@b.co', name: 'Ana', role: 'editor' as const, active: true };
+    await expect(createUserSchema.validate({ ...base, password: 'clave-segura-1', confirmPassword: '' })).rejects.toThrow('Confirma la contraseña.');
+    await expect(createUserSchema.validate({ ...base, password: 'clave-segura-1', confirmPassword: 'clave-segura-2' })).rejects.toThrow('Las contraseñas no coinciden.');
+    await expect(createUserSchema.validate({ ...base, password: 'clave-segura-1', confirmPassword: 'clave-segura-1' })).resolves.toBeTruthy();
+    // Al editar solo se exige si se escribe una nueva contraseña.
+    await expect(editUserSchema.validate({ ...base, password: 'clave-segura-1', confirmPassword: 'otra' })).rejects.toThrow('Las contraseñas no coinciden.');
+    await expect(editUserSchema.validate({ ...base, password: '', confirmPassword: '' })).resolves.toBeTruthy();
+    await expect(resetPasswordSchema.validate({ password: 'clave-segura-1', confirmPassword: 'clave-segura-x' })).rejects.toThrow('Las contraseñas no coinciden.');
+    await expect(resetPasswordSchema.validate({ password: 'clave-segura-1', confirmPassword: 'clave-segura-1' })).resolves.toBeTruthy();
+    // La confirmación nunca se envía al backend.
+    expect(toCreateUserPayload({ ...base, password: 'clave-segura-1', confirmPassword: 'clave-segura-1' })).not.toHaveProperty('confirmPassword');
   });
 
   it('valida imágenes (tipo y tamaño)', () => {
